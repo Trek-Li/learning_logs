@@ -1,0 +1,24 @@
+{% extends 'learning_logs/base.html' %}
+
+{% block page_header %}
+  <h1>Your profile</h1>
+{% endblock page_header %}
+
+{% block content %}
+
+  <div class="card mb-4">
+    <div class="card-body">
+      <h5 class="card-title">{{ profile_user.username }}</h5>
+      <p class="card-text text-muted">Member since {{ profile_user.date_joined|date:'M d, Y' }}</p>
+    </div>
+    <ul class="list-group list-group-flush">
+      <li class="list-group-item"><strong>{{ topic_count }}</strong> topics</li>
+      <li class="list-group-item"><strong>{{ public_topic_count }}</strong> public topics</li>
+      <li class="list-group-item"><strong>{{ entry_count }}</strong> entries</li>
+    </ul>
+    <div class="card-body">
+      <a href="{% url 'accounts:password_change' %}" class="btn btn-outline-secondary btn-sm">Change password</a>
+    </div>
+  </div>
+
+{% endblock content %}

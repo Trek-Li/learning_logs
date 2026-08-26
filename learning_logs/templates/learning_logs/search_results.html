@@ -1,0 +1,40 @@
+{% extends 'learning_logs/base.html' %}
+{% load django_bootstrap5 %}
+
+{% block page_header %}
+  <h1>Search entries</h1>
+{% endblock page_header %}
+
+{% block content %}
+
+  <form action="{% url 'learning_logs:search' %}" method='get' class="row g-2 mb-4">
+    <div class="col-md-8">
+      {% bootstrap_field form.q show_label=False %}
+    </div>
+    <div class="col-md-4">
+      {% bootstrap_button button_type="submit" content="Search" %}
+      <a class="btn btn-outline-secondary" href="{% url 'learning_logs:search' %}">Clear</a>
+    </div>
+  </form>
+
+  {% if query %}
+    <p class="text-muted">Results for "<strong>{{ query }}</strong>": {{ entries|length }} found</p>
+
+    {% if entries %}
+      <div class="list-group">
+        {% for entry in entries %}
+          <a href="{% url 'learning_logs:topic' entry.topic.id %}" class="list-group-item list-group-item-action">
+            <div class="d-flex w-100 justify-content-between">
+              <h5 class="mb-1">{{ entry.topic.text }}</h5>
+              <small class="text-muted">{{ entry.date_added|date:'M d, Y H:i' }}</small>
+            </div>
+            <p class="mb-1">{{ entry.text|truncatewords:30 }}</p>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="alert alert-info">No entries matched your search.</div>
+    {% endif %}
+  {% endif %}
+
+{% endblock content %}

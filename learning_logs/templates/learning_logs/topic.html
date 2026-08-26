@@ -1,0 +1,63 @@
+{% extends 'learning_logs/base.html' %}
+{% load django_bootstrap5 %}
+
+{% block page_header %}
+  <div class="d-flex justify-content-between align-items-start flex-wrap">
+    <div>
+      <h1>{{ topic.text }}</h1>
+      <p class="text-muted mb-0">
+        {{ topic.entry_set.count }} entries
+        {% if not readonly %}
+          &middot; {% if topic.public %}<span class="badge bg-success">Public</span>{% else %}<span class="badge bg-secondary">Private</span>{% endif %}
+        {% endif %}
+        {% if readonly %}
+          &middot; by <a href="{% url 'learning_logs:user_profile' topic.owner.username %}">{{ topic.owner.username }}</a>
+        {% endif %}
+      </p>
+    </div>
+    <div class="mt-2 mt-md-0">
+      {% if not readonly %}
+        <a class="btn btn-primary" href="{% url 'learning_logs:new_entry' topic.id %}">Add entry</a>
+        <a class="btn btn-outline-secondary" href="{% url 'learning_logs:edit_topic' topic.id %}">Edit topic</a>
+      {% endif %}
+      <a class="btn btn-outline-secondary" href="{% if readonly %}{% url 'learning_logs:public_topics' %}{% else %}{% url 'learning_logs:topics' %}{% endif %}">Back</a>
+    </div>
+  </div>
+{% endblock page_header %}
+
+{% block content %}
+
+  {% for entry in entries %}
+    <div class="card mb-3">
+      <div class="card-header d-flex justify-content-between align-items-center flex-wrap">
+        <span>{{ entry.date_added|date:'M d, Y H:i' }}</span>
+        {% if entry.updated_at != entry.date_added %}
+          <small class="text-muted">edited {{ entry.updated_at|date:'M d, Y H:i' }}</small>
+        {% endif %}
+      </div>
+      <div class="card-body">
+        {{ entry.text|linebreaks }}
+      </div>
+      {% if not readonly %}
+        <div class="card-footer d-flex justify-content-end gap-2">
+          <a class="btn btn-outline-secondary btn-sm" href="{% url 'learning_logs:edit_entry' entry.id %}">Edit</a>
+          <form action="{% url 'learning_logs:delete_entry' entry.id %}" method="post" class="d-inline">
+            {% csrf_token %}
+            <button class="btn btn-outline-danger btn-sm" type="submit"
+                    onclick="return confirm('Delete this entry?')">Delete</button>
+          </form>
+        </div>
+      {% endif %}
+    </div>
+  {% empty %}
+    <div class="alert alert-info">
+      There are no entries for this topic yet.
+      {% if not readonly %}
+        <a href="{% url 'learning_logs:new_entry' topic.id %}">Add one now</a>.
+      {% endif %}
+    </div>
+  {% endfor %}
+
+  {% bootstrap_pagination entries extra=request.GET.urlencode %}
+
+{% endblock content %}

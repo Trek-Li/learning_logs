@@ -1,0 +1,47 @@
+{% extends 'learning_logs/base.html' %}
+
+{% block page_header %}
+  <div class="d-flex justify-content-between align-items-center">
+    <h1>Topics</h1>
+    <a class="btn btn-primary" href="{% url 'learning_logs:new_topic' %}">Add topic</a>
+  </div>
+{% endblock page_header %}
+
+{% block content %}
+
+  {% if topics %}
+    <div class="list-group mb-4">
+      {% for topic in topics %}
+        <div class="list-group-item list-group-item-action d-flex justify-content-between align-items-start flex-wrap">
+          <a href="{% url 'learning_logs:topic' topic.id %}" class="me-auto text-decoration-none">
+            <div class="d-flex w-100 justify-content-between">
+              <h5 class="mb-1">
+                {{ topic.text }}
+                {% if topic.public %}
+                  <span class="badge bg-success ms-1">Public</span>
+                {% else %}
+                  <span class="badge bg-secondary ms-1">Private</span>
+                {% endif %}
+              </h5>
+              <small class="text-muted">{{ topic.date_added|date:'M d, Y' }}</small>
+            </div>
+            <small class="text-muted">{{ topic.entry_set.count }} entries</small>
+          </a>
+          <div class="ms-2 mt-2 mt-md-0">
+            <a class="btn btn-outline-secondary btn-sm" href="{% url 'learning_logs:edit_topic' topic.id %}">Edit</a>
+            <form action="{% url 'learning_logs:delete_topic' topic.id %}" method="post" class="d-inline">
+              {% csrf_token %}
+              <button class="btn btn-outline-danger btn-sm" type="submit"
+                      onclick="return confirm('Delete \"{{ topic.text }}\" and all its entries?')">Delete</button>
+            </form>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="alert alert-info">
+      No topics have been added yet. <a href="{% url 'learning_logs:new_topic' %}">Add your first topic</a>.
+    </div>
+  {% endif %}
+
+{% endblock content %}

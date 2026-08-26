@@ -1,0 +1,32 @@
+{% extends 'learning_logs/base.html' %}
+{% load django_bootstrap5 %}
+
+{% block page_header %}
+  <h1>Public topics</h1>
+  <p class="text-muted">Topics shared by the community.</p>
+{% endblock page_header %}
+
+{% block content %}
+
+  {% if topics %}
+    <div class="list-group mb-4">
+      {% for topic in topics %}
+        <a href="{% url 'learning_logs:public_topic' topic.id %}" class="list-group-item list-group-item-action">
+          <div class="d-flex w-100 justify-content-between">
+            <h5 class="mb-1">{{ topic.text }}</h5>
+            <small class="text-muted">{{ topic.date_added|date:'M d, Y' }}</small>
+          </div>
+          <p class="mb-1">
+            by <strong>{{ topic.owner.username }}</strong>
+            &middot; {{ topic.entry_set.count }} entries
+          </p>
+        </a>
+      {% endfor %}
+    </div>
+
+    {% bootstrap_pagination topics extra=request.GET.urlencode %}
+  {% else %}
+    <div class="alert alert-info">No public topics yet.</div>
+  {% endif %}
+
+{% endblock content %}

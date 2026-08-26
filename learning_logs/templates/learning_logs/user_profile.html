@@ -1,0 +1,40 @@
+{% extends 'learning_logs/base.html' %}
+
+{% block page_header %}
+  <h1>{{ profile_user.username }}</h1>
+  <p class="text-muted">Member since {{ profile_user.date_joined|date:'M d, Y' }}</p>
+{% endblock page_header %}
+
+{% block content %}
+
+  <div class="row mb-4">
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Stats</h5>
+          <p class="card-text">
+            <strong>{{ topic_count }}</strong> public topics<br>
+            <strong>{{ entry_count }}</strong> total entries
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if topics %}
+    <h4>Public topics</h4>
+    <div class="list-group">
+      {% for topic in topics %}
+        <a href="{% url 'learning_logs:public_topic' topic.id %}" class="list-group-item list-group-item-action">
+          <div class="d-flex w-100 justify-content-between">
+            <h5 class="mb-1">{{ topic.text }}</h5>
+            <small class="text-muted">{{ topic.entry_set.count }} entries</small>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="alert alert-info">This user has no public topics.</div>
+  {% endif %}
+
+{% endblock content %}

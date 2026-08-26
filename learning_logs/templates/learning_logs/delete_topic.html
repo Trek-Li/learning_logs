@@ -1,0 +1,18 @@
+{% extends "learning_logs/base.html" %}
+
+{% block page_header %}
+  <h2>Delete topic</h2>
+{% endblock page_header %}
+
+{% block content %}
+
+  <p>Are you sure you want to delete the topic <strong>{{ topic }}</strong>?</p>
+  <p class="text-danger">This will also delete all {{ topic.entry_set.count }} entries in this topic. This action cannot be undone.</p>
+
+  <form action="{% url 'learning_logs:delete_topic' topic.id %}" method='post'>
+    {% csrf_token %}
+    <button class="btn btn-danger" type="submit">Yes, delete</button>
+    <a class="btn btn-outline-secondary" href="{% url 'learning_logs:topics' %}">Cancel</a>
+  </form>
+
+{% endblock content %}
